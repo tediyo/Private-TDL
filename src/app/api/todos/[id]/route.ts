@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { getUserFromRequest } from "@/lib/auth";
@@ -9,13 +9,13 @@ const PatchSchema = z.object({
 });
 
 export async function PATCH(
-  _req: Request,
-  { params }: { params: { id: string } },
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getUserFromRequest();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
 
-  const { id } = params;
+  const { id } = await params;
   const todoId = Number(id);
   if (!Number.isFinite(todoId)) {
     return NextResponse.json({ ok: false }, { status: 400 });
@@ -65,13 +65,13 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: Request,
-  { params }: { params: { id: string } },
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await getUserFromRequest();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
 
-  const { id } = params;
+  const { id } = await params;
   const todoId = Number(id);
   if (!Number.isFinite(todoId)) {
     return NextResponse.json({ ok: false }, { status: 400 });
